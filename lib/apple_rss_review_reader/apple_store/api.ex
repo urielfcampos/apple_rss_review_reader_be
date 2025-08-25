@@ -1,18 +1,11 @@
 defmodule AppleRssReviewReader.AppleStore.Api do
-  @base_url "https://itunes.apple.com/us/rss/customerreviews"
+
+
   def get_reviews(app_id) do
-    req = Req.new(base_url: @base_url)
-    url = "/id=#{app_id}/sortBy=mostRecent/page=1/json"
-
-    Req.get!(req, url: url)
-    |> handle_response()
+    client().get_reviews(app_id)
   end
 
-  defp handle_response(%Req.Response{status: 200, body: body}) do
-    {:ok, :json.decode(body)}
-  end
-
-  defp handle_response(%Req.Response{status: status}) do
-    {:error, "Failed to fetch reviews: #{status}"}
+  defp client do
+    Application.get_env(:apple_rss_review_reader, :apple_store_api_client, AppleRssReviewReader.AppleStore.Client)
   end
 end

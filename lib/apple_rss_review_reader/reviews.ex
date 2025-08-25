@@ -1,4 +1,9 @@
 defmodule AppleRssReviewReader.Reviews do
+  @moduledoc """
+  A module for managing reviews.
+
+  It contains the context for the reviews feature, including querying and manipulating review data.
+  """
   alias AppleRssReviewReader.Reviews.Schemas
   alias AppleRssReviewReader.Repo
 
@@ -7,6 +12,7 @@ defmodule AppleRssReviewReader.Reviews do
   def get_reviews(attrs) do
     from(r in Schemas.Reviews)
     |> filter(attrs)
+    |> sort_by(%{reviewed_at: :desc})
   end
 
   @spec create_review(any()) :: any()
@@ -48,6 +54,13 @@ defmodule AppleRssReviewReader.Reviews do
 
       _, query_acc ->
         query_acc
+    end)
+  end
+
+  defp sort_by(query, sort_fields) do
+    Enum.reduce(sort_fields, query, fn
+      {field, order}, query_acc ->
+        from r in query_acc, order_by: [{^order, field(r, ^field)}]
     end)
   end
 end
