@@ -10,7 +10,9 @@ defmodule AppleRssReviewReader.Application do
     children = [
       AppleRssReviewReaderWeb.Telemetry,
       AppleRssReviewReader.Repo,
-      {DNSCluster, query: Application.get_env(:apple_rss_review_reader, :dns_cluster_query) || :ignore},
+      {DNSCluster,
+       query: Application.get_env(:apple_rss_review_reader, :dns_cluster_query) || :ignore},
+      {Oban, Application.fetch_env!(:apple_rss_review_reader, Oban)},
       {Phoenix.PubSub, name: AppleRssReviewReader.PubSub},
       # Start a worker by calling: AppleRssReviewReader.Worker.start_link(arg)
       # {AppleRssReviewReader.Worker, arg},

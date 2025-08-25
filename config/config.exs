@@ -7,6 +7,12 @@
 # General application configuration
 import Config
 
+config :apple_rss_review_reader, Oban,
+  engine: Oban.Engines.Basic,
+  notifier: Oban.Notifiers.Postgres,
+  queues: [default: 10],
+  repo: AppleRssReviewReader.Repo
+
 config :apple_rss_review_reader,
   ecto_repos: [AppleRssReviewReader.Repo],
   generators: [timestamp_type: :utc_datetime]
@@ -59,6 +65,8 @@ config :logger, :default_formatter,
 
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason
+
+config :elixir, :time_zone_database, Tz.TimeZoneDatabase
 
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.

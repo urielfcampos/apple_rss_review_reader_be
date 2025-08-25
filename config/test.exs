@@ -1,4 +1,5 @@
 import Config
+config :apple_rss_review_reader, Oban, testing: :manual
 
 # Configure your database
 #
