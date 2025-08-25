@@ -7,6 +7,8 @@ defmodule AppleRssReviewReaderWeb.Router do
 
   scope "/api", AppleRssReviewReaderWeb do
     pipe_through :api
+
+    get "/reviews", ReviewsController, :index
   end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development
