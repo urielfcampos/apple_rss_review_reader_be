@@ -42,7 +42,9 @@ defmodule AppleRssReviewReader.ReviewsTest do
 
     test "filters by app_id" do
       {:ok, review1} = create_review(@valid_attrs)
-      {:ok, _review2} = create_review(%{@valid_attrs | app_id: "987654321", review_id: "review_456"})
+
+      {:ok, _review2} =
+        create_review(%{@valid_attrs | app_id: "987654321", review_id: "review_456"})
 
       query = Reviews.get_reviews(%{app_id: "123456789"})
       reviews = Repo.all(query)
@@ -53,7 +55,9 @@ defmodule AppleRssReviewReader.ReviewsTest do
 
     test "filters by author" do
       {:ok, _review1} = create_review(@valid_attrs)
-      {:ok, _review2} = create_review(%{@valid_attrs | author: "Jane Smith", review_id: "review_456"})
+
+      {:ok, _review2} =
+        create_review(%{@valid_attrs | author: "Jane Smith", review_id: "review_456"})
 
       query = Reviews.get_reviews(%{author: "John Doe"})
       reviews = Repo.all(query)
@@ -86,7 +90,13 @@ defmodule AppleRssReviewReader.ReviewsTest do
 
     test "filters by reviewed_after" do
       {:ok, review1} = create_review(@valid_attrs)
-      {:ok, _review2} = create_review(%{@valid_attrs | reviewed_at: ~U[2023-01-01 12:00:00Z], review_id: "review_456"})
+
+      {:ok, _review2} =
+        create_review(%{
+          @valid_attrs
+          | reviewed_at: ~U[2023-01-01 12:00:00Z],
+            review_id: "review_456"
+        })
 
       query = Reviews.get_reviews(%{reviewed_after: ~U[2023-12-01 00:00:00Z]})
       reviews = Repo.all(query)
@@ -97,7 +107,13 @@ defmodule AppleRssReviewReader.ReviewsTest do
 
     test "filters by reviewed_before" do
       {:ok, review1} = create_review(@valid_attrs)
-      {:ok, _review2} = create_review(%{@valid_attrs | reviewed_at: ~U[2025-01-01 12:00:00Z], review_id: "review_456"})
+
+      {:ok, _review2} =
+        create_review(%{
+          @valid_attrs
+          | reviewed_at: ~U[2025-01-01 12:00:00Z],
+            review_id: "review_456"
+        })
 
       query = Reviews.get_reviews(%{reviewed_before: ~U[2024-12-01 00:00:00Z]})
       reviews = Repo.all(query)
@@ -108,7 +124,10 @@ defmodule AppleRssReviewReader.ReviewsTest do
 
     test "combines multiple filters" do
       {:ok, review1} = create_review(@valid_attrs)
-      {:ok, _review2} = create_review(%{@valid_attrs | app_id: "987654321", rating: 3, review_id: "review_456"})
+
+      {:ok, _review2} =
+        create_review(%{@valid_attrs | app_id: "987654321", rating: 3, review_id: "review_456"})
+
       {:ok, _review3} = create_review(%{@valid_attrs | rating: 3, review_id: "review_789"})
 
       query = Reviews.get_reviews(%{app_id: "123456789", min_rating: 4})
@@ -130,8 +149,20 @@ defmodule AppleRssReviewReader.ReviewsTest do
 
     test "sorts reviews by reviewed_at desc by default" do
       {:ok, _review1} = create_review(%{@valid_attrs | reviewed_at: ~U[2024-01-01 12:00:00Z]})
-      {:ok, _review2} = create_review(%{@valid_attrs | reviewed_at: ~U[2024-01-02 12:00:00Z], review_id: "review_456"})
-      {:ok, _review3} = create_review(%{@valid_attrs | reviewed_at: ~U[2024-01-03 12:00:00Z], review_id: "review_789"})
+
+      {:ok, _review2} =
+        create_review(%{
+          @valid_attrs
+          | reviewed_at: ~U[2024-01-02 12:00:00Z],
+            review_id: "review_456"
+        })
+
+      {:ok, _review3} =
+        create_review(%{
+          @valid_attrs
+          | reviewed_at: ~U[2024-01-03 12:00:00Z],
+            review_id: "review_789"
+        })
 
       query = Reviews.get_reviews(%{})
       reviews = Repo.all(query)

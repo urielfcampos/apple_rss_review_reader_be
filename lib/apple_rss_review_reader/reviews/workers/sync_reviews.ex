@@ -18,18 +18,19 @@ defmodule AppleRssReviewReader.Reviews.Workers.SyncReviews do
   end
 
   defp sync(reviews, app_id) do
-    results = Enum.map(reviews, fn review ->
-      AppleRssReviewReader.Reviews.create_review(%{
-        title: review["title"]["label"],
-        content: review["content"]["label"],
-        rating: review["im:rating"]["label"],
-        author: review["author"]["name"]["label"],
-        review_link: review["author"]["uri"]["label"],
-        review_id: review["id"]["label"],
-        app_id: app_id,
-        reviewed_at: convert_time(review["updated"]["label"])
-      })
-    end)
+    results =
+      Enum.map(reviews, fn review ->
+        AppleRssReviewReader.Reviews.create_review(%{
+          title: review["title"]["label"],
+          content: review["content"]["label"],
+          rating: review["im:rating"]["label"],
+          author: review["author"]["name"]["label"],
+          review_link: review["author"]["uri"]["label"],
+          review_id: review["id"]["label"],
+          app_id: app_id,
+          reviewed_at: convert_time(review["updated"]["label"])
+        })
+      end)
 
     # Return :ok for successful completion, or the first error encountered
     case Enum.find(results, fn result -> match?({:error, _}, result) end) do

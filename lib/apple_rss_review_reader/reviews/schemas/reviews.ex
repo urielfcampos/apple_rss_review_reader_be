@@ -23,7 +23,16 @@ defmodule AppleRssReviewReader.Reviews.Schemas.Reviews do
 
   def changeset(review, attrs) do
     review
-    |> cast(attrs, [:title, :content, :rating, :author, :review_link, :app_id, :review_id, :reviewed_at])
+    |> cast(attrs, [
+      :title,
+      :content,
+      :rating,
+      :author,
+      :review_link,
+      :app_id,
+      :review_id,
+      :reviewed_at
+    ])
     |> validate_required([
       :title,
       :content,

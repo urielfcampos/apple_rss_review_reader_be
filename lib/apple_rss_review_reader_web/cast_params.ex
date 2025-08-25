@@ -9,7 +9,6 @@ defmodule AppleRssReviewReaderWeb.CastParams do
   """
   import Ecto.Changeset
 
-
   @doc """
   This function casts the incoming request parameters to the allowed fields.
 

@@ -88,16 +88,17 @@ defmodule AppleRssReviewReader.Reviews.Workers.SyncReviewsTest do
 
     test "replaces existing reviews with same review_id and app_id" do
       # First, create a review manually
-      {:ok, existing_review} = create_review(%{
-        title: "Old title",
-        content: "Old content",
-        rating: 3,
-        author: "Old Author",
-        review_link: "https://old.example.com/review/123",
-        app_id: @app_id,
-        review_id: "review_123",
-        reviewed_at: ~U[2023-12-01 12:00:00Z]
-      })
+      {:ok, existing_review} =
+        create_review(%{
+          title: "Old title",
+          content: "Old content",
+          rating: 3,
+          author: "Old Author",
+          review_link: "https://old.example.com/review/123",
+          app_id: @app_id,
+          review_id: "review_123",
+          reviewed_at: ~U[2023-12-01 12:00:00Z]
+        })
 
       # Mock API response with updated review
       MockClient

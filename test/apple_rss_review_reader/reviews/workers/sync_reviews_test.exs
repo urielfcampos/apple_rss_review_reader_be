@@ -12,6 +12,7 @@ defmodule AppleRssReviewReader.Reviews.Workers.SyncReviewsTest do
 
   setup do
     app_id = "123456789"
+
     mock_api_response = %{
       "feed" => %{
         "entry" => [
@@ -45,7 +46,10 @@ defmodule AppleRssReviewReader.Reviews.Workers.SyncReviewsTest do
   end
 
   describe "perform/1" do
-    test "successfully syncs reviews from Apple Store API", %{app_id: app_id, mock_api_response: mock_api_response} do
+    test "successfully syncs reviews from Apple Store API", %{
+      app_id: app_id,
+      mock_api_response: mock_api_response
+    } do
       MockClient
       |> expect(:get_reviews, fn ^app_id -> {:ok, mock_api_response} end)
 
@@ -93,18 +97,22 @@ defmodule AppleRssReviewReader.Reviews.Workers.SyncReviewsTest do
       assert length(reviews) == 0
     end
 
-    test "replaces existing reviews with same review_id and app_id", %{app_id: app_id, mock_api_response: mock_api_response} do
+    test "replaces existing reviews with same review_id and app_id", %{
+      app_id: app_id,
+      mock_api_response: mock_api_response
+    } do
       # First, create a review manually
-      {:ok, _existing_review} = create_review(%{
-        title: "Old title",
-        content: "Old content",
-        rating: 3,
-        author: "Old Author",
-        review_link: "https://old.example.com/review/123",
-        app_id: app_id,
-        review_id: "review_123",
-        reviewed_at: ~U[2023-12-01 12:00:00Z]
-      })
+      {:ok, _existing_review} =
+        create_review(%{
+          title: "Old title",
+          content: "Old content",
+          rating: 3,
+          author: "Old Author",
+          review_link: "https://old.example.com/review/123",
+          app_id: app_id,
+          review_id: "review_123",
+          reviewed_at: ~U[2023-12-01 12:00:00Z]
+        })
 
       # Mock API response with updated review
       MockClient

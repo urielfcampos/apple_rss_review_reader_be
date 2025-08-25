@@ -26,7 +26,9 @@ defmodule AppleRssReviewReaderWeb.ReviewsControllerTest do
 
     test "returns all reviews when no filters are provided", %{conn: conn} do
       {:ok, _review1} = create_review(@valid_attrs)
-      {:ok, _review2} = create_review(%{@valid_attrs | review_id: "review_456", title: "Another review"})
+
+      {:ok, _review2} =
+        create_review(%{@valid_attrs | review_id: "review_456", title: "Another review"})
 
       conn = get(conn, ~p"/api/reviews")
       response = json_response(conn, 200)
@@ -38,7 +40,9 @@ defmodule AppleRssReviewReaderWeb.ReviewsControllerTest do
 
     test "filters reviews by app_id", %{conn: conn} do
       {:ok, _review1} = create_review(@valid_attrs)
-      {:ok, _review2} = create_review(%{@valid_attrs | app_id: "987654321", review_id: "review_456"})
+
+      {:ok, _review2} =
+        create_review(%{@valid_attrs | app_id: "987654321", review_id: "review_456"})
 
       conn = get(conn, ~p"/api/reviews?app_id=123456789")
       response = json_response(conn, 200)
@@ -49,7 +53,9 @@ defmodule AppleRssReviewReaderWeb.ReviewsControllerTest do
 
     test "filters reviews by author", %{conn: conn} do
       {:ok, _review1} = create_review(@valid_attrs)
-      {:ok, _review2} = create_review(%{@valid_attrs | author: "Jane Smith", review_id: "review_456"})
+
+      {:ok, _review2} =
+        create_review(%{@valid_attrs | author: "Jane Smith", review_id: "review_456"})
 
       conn = get(conn, ~p"/api/reviews?author=John Doe")
       response = json_response(conn, 200)
@@ -82,7 +88,13 @@ defmodule AppleRssReviewReaderWeb.ReviewsControllerTest do
 
     test "filters reviews by reviewed_after", %{conn: conn} do
       {:ok, _review1} = create_review(@valid_attrs)
-      {:ok, _review2} = create_review(%{@valid_attrs | reviewed_at: ~U[2023-01-01 12:00:00Z], review_id: "review_456"})
+
+      {:ok, _review2} =
+        create_review(%{
+          @valid_attrs
+          | reviewed_at: ~U[2023-01-01 12:00:00Z],
+            review_id: "review_456"
+        })
 
       conn = get(conn, ~p"/api/reviews?reviewed_after=2023-12-01T00:00:00Z")
       response = json_response(conn, 200)
@@ -93,7 +105,13 @@ defmodule AppleRssReviewReaderWeb.ReviewsControllerTest do
 
     test "filters reviews by reviewed_before", %{conn: conn} do
       {:ok, _review1} = create_review(@valid_attrs)
-      {:ok, _review2} = create_review(%{@valid_attrs | reviewed_at: ~U[2025-01-01 12:00:00Z], review_id: "review_456"})
+
+      {:ok, _review2} =
+        create_review(%{
+          @valid_attrs
+          | reviewed_at: ~U[2025-01-01 12:00:00Z],
+            review_id: "review_456"
+        })
 
       conn = get(conn, ~p"/api/reviews?reviewed_before=2024-12-01T00:00:00Z")
       response = json_response(conn, 200)
@@ -104,7 +122,10 @@ defmodule AppleRssReviewReaderWeb.ReviewsControllerTest do
 
     test "combines multiple filters", %{conn: conn} do
       {:ok, _review1} = create_review(@valid_attrs)
-      {:ok, _review2} = create_review(%{@valid_attrs | app_id: "987654321", rating: 3, review_id: "review_456"})
+
+      {:ok, _review2} =
+        create_review(%{@valid_attrs | app_id: "987654321", rating: 3, review_id: "review_456"})
+
       {:ok, _review3} = create_review(%{@valid_attrs | rating: 3, review_id: "review_789"})
 
       conn = get(conn, ~p"/api/reviews?app_id=123456789&min_rating=4")
@@ -117,8 +138,20 @@ defmodule AppleRssReviewReaderWeb.ReviewsControllerTest do
 
     test "returns reviews sorted by reviewed_at desc", %{conn: conn} do
       {:ok, _review1} = create_review(%{@valid_attrs | reviewed_at: ~U[2024-01-01 12:00:00Z]})
-      {:ok, _review2} = create_review(%{@valid_attrs | reviewed_at: ~U[2024-01-02 12:00:00Z], review_id: "review_456"})
-      {:ok, _review3} = create_review(%{@valid_attrs | reviewed_at: ~U[2024-01-03 12:00:00Z], review_id: "review_789"})
+
+      {:ok, _review2} =
+        create_review(%{
+          @valid_attrs
+          | reviewed_at: ~U[2024-01-02 12:00:00Z],
+            review_id: "review_456"
+        })
+
+      {:ok, _review3} =
+        create_review(%{
+          @valid_attrs
+          | reviewed_at: ~U[2024-01-03 12:00:00Z],
+            review_id: "review_789"
+        })
 
       conn = get(conn, ~p"/api/reviews")
       response = json_response(conn, 200)

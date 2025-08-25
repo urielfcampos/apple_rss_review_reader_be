@@ -13,12 +13,11 @@ config :apple_rss_review_reader, Oban,
   queues: [default: 10],
   repo: AppleRssReviewReader.Repo,
   plugins: [
-    {Oban.Plugins.Cron, crontab: [
-      {"0 * * * *", AppleRssReviewReader.Reviews.Workers.EnqueueSyncReviews}
-    ]},
+    {Oban.Plugins.Cron,
+     crontab: [
+       {"0 * * * *", AppleRssReviewReader.Reviews.Workers.EnqueueSyncReviews}
+     ]}
   ]
-
-
 
 config :apple_rss_review_reader,
   ecto_repos: [AppleRssReviewReader.Repo],
