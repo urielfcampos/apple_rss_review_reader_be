@@ -1,4 +1,11 @@
 defmodule AppleRssReviewReader.Reviews.Workers.EnqueueSyncReviews do
+  @moduledoc """
+  A worker for enqueuing sync jobs for reviews.
+
+  It's responsible for scheduling the synchronization of reviews from the Apple Store RSS feed.
+  This worker runs every hour, as configured in the crontab on `config.exs`
+  """
+
   use Oban.Worker, queue: :default, max_attempts: 3
 
   @app_ids ["595068606"]

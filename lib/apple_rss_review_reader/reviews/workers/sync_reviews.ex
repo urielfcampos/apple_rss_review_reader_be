@@ -1,4 +1,11 @@
 defmodule AppleRssReviewReader.Reviews.Workers.SyncReviews do
+  @moduledoc """
+  Main module for syncing reviews from the Apple Store RSS feed
+
+  It fetches the reviews from the Apple Store RSS feed and updates the local database.
+  For now it overwrites any reviews in the database with the ones from the feed if they already exist.
+  """
+
   use Oban.Worker, queue: :default, max_attempts: 3
 
   alias AppleRssReviewReader.AppleStore.Api
@@ -11,7 +18,7 @@ defmodule AppleRssReviewReader.Reviews.Workers.SyncReviews do
   end
 
   defp sync(reviews, app_id) do
-    Enum.map(reviews, fn review ->
+    results = Enum.map(reviews, fn review ->
       AppleRssReviewReader.Reviews.create_review(%{
         title: review["title"]["label"],
         content: review["content"]["label"],
@@ -20,9 +27,15 @@ defmodule AppleRssReviewReader.Reviews.Workers.SyncReviews do
         review_link: review["author"]["uri"]["label"],
         review_id: review["id"]["label"],
         app_id: app_id,
-        reviewed_at: convert_time(review["updated"]["label"]) |> dbg()
+        reviewed_at: convert_time(review["updated"]["label"])
       })
     end)
+
+    # Return :ok for successful completion, or the first error encountered
+    case Enum.find(results, fn result -> match?({:error, _}, result) end) do
+      nil -> :ok
+      error -> error
+    end
   end
 
   defp convert_time(time_string) do

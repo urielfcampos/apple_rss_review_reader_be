@@ -11,7 +11,14 @@ config :apple_rss_review_reader, Oban,
   engine: Oban.Engines.Basic,
   notifier: Oban.Notifiers.Postgres,
   queues: [default: 10],
-  repo: AppleRssReviewReader.Repo
+  repo: AppleRssReviewReader.Repo,
+  plugins: [
+    {Oban.Plugins.Cron, crontab: [
+      {"0 * * * *", AppleRssReviewReader.Reviews.Workers.EnqueueSyncReviews}
+    ]},
+  ]
+
+
 
 config :apple_rss_review_reader,
   ecto_repos: [AppleRssReviewReader.Repo],
