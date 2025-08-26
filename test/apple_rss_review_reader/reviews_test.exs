@@ -68,7 +68,9 @@ defmodule AppleRssReviewReader.ReviewsTest do
 
     test "filters by min_rating" do
       {:ok, _review1} = Reviews.create_review(@valid_attrs)
-      {:ok, _review2} = Reviews.create_review(%{@valid_attrs | rating: 3, review_id: "review_456"})
+
+      {:ok, _review2} =
+        Reviews.create_review(%{@valid_attrs | rating: 3, review_id: "review_456"})
 
       query = Reviews.get_reviews(%{min_rating: 4})
       reviews = Repo.all(query)
@@ -79,7 +81,9 @@ defmodule AppleRssReviewReader.ReviewsTest do
 
     test "filters by max_rating" do
       {:ok, _review1} = Reviews.create_review(@valid_attrs)
-      {:ok, _review2} = Reviews.create_review(%{@valid_attrs | rating: 2, review_id: "review_456"})
+
+      {:ok, _review2} =
+        Reviews.create_review(%{@valid_attrs | rating: 2, review_id: "review_456"})
 
       query = Reviews.get_reviews(%{max_rating: 3})
       reviews = Repo.all(query)
@@ -126,9 +130,15 @@ defmodule AppleRssReviewReader.ReviewsTest do
       {:ok, review1} = Reviews.create_review(@valid_attrs)
 
       {:ok, _review2} =
-        Reviews.create_review(%{@valid_attrs | app_id: "987654321", rating: 3, review_id: "review_456"})
+        Reviews.create_review(%{
+          @valid_attrs
+          | app_id: "987654321",
+            rating: 3,
+            review_id: "review_456"
+        })
 
-      {:ok, _review3} = Reviews.create_review(%{@valid_attrs | rating: 3, review_id: "review_789"})
+      {:ok, _review3} =
+        Reviews.create_review(%{@valid_attrs | rating: 3, review_id: "review_789"})
 
       query = Reviews.get_reviews(%{app_id: "123456789", min_rating: 4})
       reviews = Repo.all(query)
@@ -148,7 +158,8 @@ defmodule AppleRssReviewReader.ReviewsTest do
     end
 
     test "sorts reviews by reviewed_at desc by default" do
-      {:ok, _review1} = Reviews.create_review(%{@valid_attrs | reviewed_at: ~U[2024-01-01 12:00:00Z]})
+      {:ok, _review1} =
+        Reviews.create_review(%{@valid_attrs | reviewed_at: ~U[2024-01-01 12:00:00Z]})
 
       {:ok, _review2} =
         Reviews.create_review(%{

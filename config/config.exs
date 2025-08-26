@@ -74,6 +74,10 @@ config :phoenix, :json_library, Jason
 
 config :elixir, :time_zone_database, Tz.TimeZoneDatabase
 
+config :apple_rss_review_reader,
+       :app_ids,
+       System.get_env("APP_IDS", "595068606") |> String.split(",")
+
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.
 import_config "#{config_env()}.exs"
