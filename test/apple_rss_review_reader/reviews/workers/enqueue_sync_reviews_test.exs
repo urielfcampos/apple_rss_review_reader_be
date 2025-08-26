@@ -7,7 +7,8 @@ defmodule AppleRssReviewReader.Reviews.Workers.EnqueueSyncReviewsTest do
 
   setup do
     # Create test apps with app_ids for testing
-    {:ok, app1} = %Apps{}
+    {:ok, app1} =
+      %Apps{}
       |> Apps.changeset(%{
         app_id: "310633997",
         name: "WhatsApp Test",
@@ -18,7 +19,8 @@ defmodule AppleRssReviewReader.Reviews.Workers.EnqueueSyncReviewsTest do
       })
       |> Repo.insert()
 
-    {:ok, app2} = %Apps{}
+    {:ok, app2} =
+      %Apps{}
       |> Apps.changeset(%{
         app_id: "389801252",
         name: "Instagram Test",
