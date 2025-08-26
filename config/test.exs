@@ -32,5 +32,3 @@ config :logger, level: :warning
 
 # Initialize plugs at runtime for faster test compilation
 config :phoenix, :plug_init_mode, :runtime
-
-config :apple_rss_review_reader, :app_ids, ["595068606"]

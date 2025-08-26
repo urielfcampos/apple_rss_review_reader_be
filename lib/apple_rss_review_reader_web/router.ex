@@ -8,6 +8,7 @@ defmodule AppleRssReviewReaderWeb.Router do
   scope "/api", AppleRssReviewReaderWeb do
     pipe_through :api
 
+    get "/apps", AppsController, :index
     get "/reviews", ReviewsController, :index
   end
 

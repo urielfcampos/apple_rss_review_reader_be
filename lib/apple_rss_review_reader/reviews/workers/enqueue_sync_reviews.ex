@@ -8,6 +8,8 @@ defmodule AppleRssReviewReader.Reviews.Workers.EnqueueSyncReviews do
 
   use Oban.Worker, queue: :default, max_attempts: 3
 
+  alias AppleRssReviewReader.Repo
+
   @impl Oban.Worker
   def perform(_job) do
     case get_app_ids() do
@@ -25,6 +27,7 @@ defmodule AppleRssReviewReader.Reviews.Workers.EnqueueSyncReviews do
   end
 
   defp get_app_ids do
-    Application.get_env(:apple_rss_review_reader, :app_ids, [])
+    Repo.all(AppleRssReviewReader.Reviews.Schemas.Apps)
+    |> Enum.map(& &1.app_id)
   end
 end

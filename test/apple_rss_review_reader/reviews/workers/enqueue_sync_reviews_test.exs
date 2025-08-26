@@ -3,21 +3,49 @@ defmodule AppleRssReviewReader.Reviews.Workers.EnqueueSyncReviewsTest do
   use Oban.Testing, repo: AppleRssReviewReader.Repo
 
   alias AppleRssReviewReader.Reviews.Workers.{EnqueueSyncReviews, SyncReviews}
+  alias AppleRssReviewReader.Reviews.Schemas.Apps
+
+  setup do
+    # Create test apps with app_ids for testing
+    {:ok, app1} = %Apps{}
+      |> Apps.changeset(%{
+        app_id: "310633997",
+        name: "WhatsApp Test",
+        developer: "WhatsApp Inc.",
+        rating: 4.1,
+        description: "Test app",
+        app_store_url: "https://apps.apple.com/us/app/whatsapp-messenger/id310633997"
+      })
+      |> Repo.insert()
+
+    {:ok, app2} = %Apps{}
+      |> Apps.changeset(%{
+        app_id: "389801252",
+        name: "Instagram Test",
+        developer: "Instagram, Inc.",
+        rating: 3.2,
+        description: "Test app",
+        app_store_url: "https://apps.apple.com/us/app/instagram/id389801252"
+      })
+      |> Repo.insert()
+
+    %{app1: app1, app2: app2}
+  end
 
   describe "perform/1" do
     test "enqueues sync review jobs for all configured app IDs" do
       result = perform_job(EnqueueSyncReviews, %{})
 
-      # The worker returns :ok, not {:ok, _}
+      # The worker returns :ok
       assert result == :ok
 
-      # Should have enqueued one job for each app ID in @app_ids
-      # Based on the worker code, there's only one app ID: "595068606"
-      assert_enqueued(worker: SyncReviews, args: %{"app_id" => "595068606"})
+      # Should have enqueued jobs for both test apps
+      assert_enqueued(worker: SyncReviews, args: %{"app_id" => "310633997"})
+      assert_enqueued(worker: SyncReviews, args: %{"app_id" => "389801252"})
 
-      # Verify only one job was enqueued
+      # Verify two jobs were enqueued
       jobs = all_enqueued(worker: SyncReviews)
-      assert length(jobs) == 1
+      assert length(jobs) == 2
     end
 
     test "creates SyncReviews jobs with correct structure" do
@@ -25,21 +53,26 @@ defmodule AppleRssReviewReader.Reviews.Workers.EnqueueSyncReviewsTest do
       assert result == :ok
 
       jobs = all_enqueued(worker: SyncReviews)
-      job = hd(jobs)
+      assert length(jobs) == 2
 
-      assert job.worker == "AppleRssReviewReader.Reviews.Workers.SyncReviews"
-      assert job.args == %{"app_id" => "595068606"}
-      assert job.queue == "default"
+      # Check that all jobs have the correct structure
+      Enum.each(jobs, fn job ->
+        assert job.worker == "AppleRssReviewReader.Reviews.Workers.SyncReviews"
+        assert job.args["app_id"] in ["310633997", "389801252"]
+        assert job.queue == "default"
+      end)
     end
 
     test "handles empty app_ids list gracefully" do
-      # We can't easily test this without modifying the module constant
-      # but we can test that the current implementation works
-      result = perform_job(EnqueueSyncReviews, %{})
-      assert result == :ok
+      # Delete all apps to simulate empty list
+      Repo.delete_all(Apps)
 
-      # Should complete successfully
-      assert_enqueued(worker: SyncReviews)
+      result = perform_job(EnqueueSyncReviews, %{})
+      assert result == {:error, :no_app_ids_configured}
+
+      # No jobs should be enqueued
+      jobs = all_enqueued(worker: SyncReviews)
+      assert length(jobs) == 0
     end
 
     test "job configuration matches expected settings" do
@@ -63,8 +96,9 @@ defmodule AppleRssReviewReader.Reviews.Workers.EnqueueSyncReviewsTest do
       result = perform_job(EnqueueSyncReviews, job.args)
       assert result == :ok
 
-      # Verify the downstream jobs were created
-      assert_enqueued(worker: SyncReviews, args: %{"app_id" => "595068606"})
+      # Verify the downstream jobs were created for both test apps
+      assert_enqueued(worker: SyncReviews, args: %{"app_id" => "310633997"})
+      assert_enqueued(worker: SyncReviews, args: %{"app_id" => "389801252"})
     end
   end
 end
