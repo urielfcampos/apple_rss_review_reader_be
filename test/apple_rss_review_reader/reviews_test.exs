@@ -28,8 +28,8 @@ defmodule AppleRssReviewReader.ReviewsTest do
 
   describe "get_reviews/1" do
     test "returns all reviews when no filters" do
-      {:ok, review1} = create_review(@valid_attrs)
-      {:ok, review2} = create_review(%{@valid_attrs | review_id: "review_456"})
+      {:ok, review1} = Reviews.create_review(@valid_attrs)
+      {:ok, review2} = Reviews.create_review(%{@valid_attrs | review_id: "review_456"})
 
       query = Reviews.get_reviews(%{})
       reviews = Repo.all(query)
@@ -41,10 +41,10 @@ defmodule AppleRssReviewReader.ReviewsTest do
     end
 
     test "filters by app_id" do
-      {:ok, review1} = create_review(@valid_attrs)
+      {:ok, review1} = Reviews.create_review(@valid_attrs)
 
       {:ok, _review2} =
-        create_review(%{@valid_attrs | app_id: "987654321", review_id: "review_456"})
+        Reviews.create_review(%{@valid_attrs | app_id: "987654321", review_id: "review_456"})
 
       query = Reviews.get_reviews(%{app_id: "123456789"})
       reviews = Repo.all(query)
@@ -54,10 +54,10 @@ defmodule AppleRssReviewReader.ReviewsTest do
     end
 
     test "filters by author" do
-      {:ok, _review1} = create_review(@valid_attrs)
+      {:ok, _review1} = Reviews.create_review(@valid_attrs)
 
       {:ok, _review2} =
-        create_review(%{@valid_attrs | author: "Jane Smith", review_id: "review_456"})
+        Reviews.create_review(%{@valid_attrs | author: "Jane Smith", review_id: "review_456"})
 
       query = Reviews.get_reviews(%{author: "John Doe"})
       reviews = Repo.all(query)
@@ -67,8 +67,8 @@ defmodule AppleRssReviewReader.ReviewsTest do
     end
 
     test "filters by min_rating" do
-      {:ok, _review1} = create_review(@valid_attrs)
-      {:ok, _review2} = create_review(%{@valid_attrs | rating: 3, review_id: "review_456"})
+      {:ok, _review1} = Reviews.create_review(@valid_attrs)
+      {:ok, _review2} = Reviews.create_review(%{@valid_attrs | rating: 3, review_id: "review_456"})
 
       query = Reviews.get_reviews(%{min_rating: 4})
       reviews = Repo.all(query)
@@ -78,8 +78,8 @@ defmodule AppleRssReviewReader.ReviewsTest do
     end
 
     test "filters by max_rating" do
-      {:ok, _review1} = create_review(@valid_attrs)
-      {:ok, _review2} = create_review(%{@valid_attrs | rating: 2, review_id: "review_456"})
+      {:ok, _review1} = Reviews.create_review(@valid_attrs)
+      {:ok, _review2} = Reviews.create_review(%{@valid_attrs | rating: 2, review_id: "review_456"})
 
       query = Reviews.get_reviews(%{max_rating: 3})
       reviews = Repo.all(query)
@@ -89,10 +89,10 @@ defmodule AppleRssReviewReader.ReviewsTest do
     end
 
     test "filters by reviewed_after" do
-      {:ok, review1} = create_review(@valid_attrs)
+      {:ok, review1} = Reviews.create_review(@valid_attrs)
 
       {:ok, _review2} =
-        create_review(%{
+        Reviews.create_review(%{
           @valid_attrs
           | reviewed_at: ~U[2023-01-01 12:00:00Z],
             review_id: "review_456"
@@ -106,10 +106,10 @@ defmodule AppleRssReviewReader.ReviewsTest do
     end
 
     test "filters by reviewed_before" do
-      {:ok, review1} = create_review(@valid_attrs)
+      {:ok, review1} = Reviews.create_review(@valid_attrs)
 
       {:ok, _review2} =
-        create_review(%{
+        Reviews.create_review(%{
           @valid_attrs
           | reviewed_at: ~U[2025-01-01 12:00:00Z],
             review_id: "review_456"
@@ -123,12 +123,12 @@ defmodule AppleRssReviewReader.ReviewsTest do
     end
 
     test "combines multiple filters" do
-      {:ok, review1} = create_review(@valid_attrs)
+      {:ok, review1} = Reviews.create_review(@valid_attrs)
 
       {:ok, _review2} =
-        create_review(%{@valid_attrs | app_id: "987654321", rating: 3, review_id: "review_456"})
+        Reviews.create_review(%{@valid_attrs | app_id: "987654321", rating: 3, review_id: "review_456"})
 
-      {:ok, _review3} = create_review(%{@valid_attrs | rating: 3, review_id: "review_789"})
+      {:ok, _review3} = Reviews.create_review(%{@valid_attrs | rating: 3, review_id: "review_789"})
 
       query = Reviews.get_reviews(%{app_id: "123456789", min_rating: 4})
       reviews = Repo.all(query)
@@ -138,8 +138,8 @@ defmodule AppleRssReviewReader.ReviewsTest do
     end
 
     test "ignores unknown filters" do
-      {:ok, _review1} = create_review(@valid_attrs)
-      {:ok, _review2} = create_review(%{@valid_attrs | review_id: "review_456"})
+      {:ok, _review1} = Reviews.create_review(@valid_attrs)
+      {:ok, _review2} = Reviews.create_review(%{@valid_attrs | review_id: "review_456"})
 
       query = Reviews.get_reviews(%{unknown_field: "value"})
       reviews = Repo.all(query)
@@ -148,17 +148,17 @@ defmodule AppleRssReviewReader.ReviewsTest do
     end
 
     test "sorts reviews by reviewed_at desc by default" do
-      {:ok, _review1} = create_review(%{@valid_attrs | reviewed_at: ~U[2024-01-01 12:00:00Z]})
+      {:ok, _review1} = Reviews.create_review(%{@valid_attrs | reviewed_at: ~U[2024-01-01 12:00:00Z]})
 
       {:ok, _review2} =
-        create_review(%{
+        Reviews.create_review(%{
           @valid_attrs
           | reviewed_at: ~U[2024-01-02 12:00:00Z],
             review_id: "review_456"
         })
 
       {:ok, _review3} =
-        create_review(%{
+        Reviews.create_review(%{
           @valid_attrs
           | reviewed_at: ~U[2024-01-03 12:00:00Z],
             review_id: "review_789"
@@ -239,7 +239,7 @@ defmodule AppleRssReviewReader.ReviewsTest do
 
   describe "update_review/2" do
     test "updates review with valid attrs" do
-      {:ok, review} = create_review(@valid_attrs)
+      {:ok, review} = Reviews.create_review(@valid_attrs)
       update_attrs = %{title: "Updated title", rating: 4}
 
       assert {:ok, updated_review} = Reviews.update_review(review, update_attrs)
@@ -251,7 +251,7 @@ defmodule AppleRssReviewReader.ReviewsTest do
     end
 
     test "returns error changeset with invalid attrs" do
-      {:ok, review} = create_review(@valid_attrs)
+      {:ok, review} = Reviews.create_review(@valid_attrs)
       invalid_update = %{title: nil, rating: nil}
 
       assert {:error, changeset} = Reviews.update_review(review, invalid_update)
@@ -262,18 +262,12 @@ defmodule AppleRssReviewReader.ReviewsTest do
 
   describe "delete_review/1" do
     test "deletes the review" do
-      {:ok, review} = create_review(@valid_attrs)
+      {:ok, review} = Reviews.create_review(@valid_attrs)
       assert {:ok, deleted_review} = Reviews.delete_review(review)
       assert deleted_review.id == review.id
 
       # Should not exist in database anymore
       assert Repo.get(ReviewSchema, review.id) == nil
     end
-  end
-
-  defp create_review(attrs) do
-    %ReviewSchema{}
-    |> ReviewSchema.changeset(attrs)
-    |> Repo.insert()
   end
 end
