@@ -14,8 +14,6 @@ defmodule AppleRssReviewReader.Application do
        query: Application.get_env(:apple_rss_review_reader, :dns_cluster_query) || :ignore},
       {Oban, Application.fetch_env!(:apple_rss_review_reader, Oban)},
       {Phoenix.PubSub, name: AppleRssReviewReader.PubSub},
-      # Start a worker by calling: AppleRssReviewReader.Worker.start_link(arg)
-      # {AppleRssReviewReader.Worker, arg},
       # Start to serve requests, typically the last entry
       AppleRssReviewReaderWeb.Endpoint
     ]
@@ -23,7 +21,11 @@ defmodule AppleRssReviewReader.Application do
     # See https://hexdocs.pm/elixir/Supervisor.html
     # for other strategies and supported options
     opts = [strategy: :one_for_one, name: AppleRssReviewReader.Supervisor]
-    Supervisor.start_link(children, opts)
+    supervisor = Supervisor.start_link(children, opts)
+
+    hydrate_reviews()
+
+    supervisor
   end
 
   # Tell Phoenix to update the endpoint configuration
@@ -32,5 +34,10 @@ defmodule AppleRssReviewReader.Application do
   def config_change(changed, _new, removed) do
     AppleRssReviewReaderWeb.Endpoint.config_change(changed, removed)
     :ok
+  end
+
+  def hydrate_reviews do
+    AppleRssReviewReader.Reviews.Workers.EnqueueSyncReviews.new(%{})
+    |> AppleRssReviewReader.Repo.insert()
   end
 end

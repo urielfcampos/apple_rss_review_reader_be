@@ -65,7 +65,8 @@ defmodule AppleRssReviewReader.MixProject do
       {:tz, "~> 0.28"},
       {:igniter, "~> 0.5", only: [:dev]},
       {:mox, "~> 1.0", only: :test},
-      {:cors_plug, "~> 3.0"}
+      {:cors_plug, "~> 3.0"},
+      {:oban_web, "~> 2.11"}
     ]
   end
 

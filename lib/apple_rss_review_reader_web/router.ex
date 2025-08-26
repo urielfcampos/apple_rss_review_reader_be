@@ -1,6 +1,8 @@
 defmodule AppleRssReviewReaderWeb.Router do
   use AppleRssReviewReaderWeb, :router
 
+  import Oban.Web.Router
+
   pipeline :api do
     plug :accepts, ["json"]
   end
@@ -25,6 +27,7 @@ defmodule AppleRssReviewReaderWeb.Router do
       pipe_through [:fetch_session, :protect_from_forgery]
 
       live_dashboard "/dashboard", metrics: AppleRssReviewReaderWeb.Telemetry
+      oban_dashboard("/oban")
       forward "/mailbox", Plug.Swoosh.MailboxPreview
     end
   end
